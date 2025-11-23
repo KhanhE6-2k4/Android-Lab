@@ -1,3 +1,8 @@
 package com.example.myapplication
 
-data class User()
+data class User(
+    var name: String,
+    var studentNumber: String,
+)
+
+
