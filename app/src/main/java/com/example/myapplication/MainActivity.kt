@@ -1,141 +1,51 @@
 package com.example.myapplication
 
 import android.os.Bundle
-import android.widget.Button
-import android.widget.EditText
-import android.widget.ListView
-import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-
+import androidx.recyclerview.widget.DividerItemDecoration
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.example.myapplication.adapter.MailAdapter
+import com.example.myapplication.model.EmailData
 
 class MainActivity : AppCompatActivity() {
-    private lateinit var listView: ListView
-    private val users = mutableListOf<User>()
-    private lateinit var adapter: UserAdapter
 
-    private lateinit var etName: EditText
-
-    private lateinit var etStudentNumber: EditText
-
-    private lateinit var btnAdd: Button
-
-    private lateinit var btnUpdate: Button
-
-    private var selectedIdx: Int = -1 // Lưu vị trí đang chọn (-1 -> không chọn item nào (không tính item rỗng)
+    private lateinit var recyclerView: RecyclerView
+    private val emailList = mutableListOf<EmailData>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        etName = findViewById(R.id.etName)
-        etStudentNumber = findViewById(R.id.etStudentNumber)
-        btnAdd = findViewById(R.id.btnAdd)
-        btnUpdate = findViewById(R.id.btnUpdate)
-        listView = findViewById(R.id.listView)
 
-        // Ban đầu cả 2 nút disable
-        btnAdd.isEnabled = false
-        btnUpdate.isEnabled = false
+        recyclerView = findViewById(R.id.recyclerView)
+        recyclerView.layoutManager =
+            LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false)
+        recyclerView.addItemDecoration(
+            DividerItemDecoration(this, DividerItemDecoration.VERTICAL)
+        )
 
-        // Item rỗng -> click vào đây để có thể add được (nút add được enable, update -> disable)
-        users.add(0, User("", "")) // item đặc biệt
+        loadEmails()
+        recyclerView.adapter = MailAdapter(this, emailList)
+    }
 
-        // Các item chứa thông tin sinh viên, click vào đây thì add -> disable, update -> enable
-        users.add(User("Nguyễn Văn A", "20220001"))
-        users.add(User("Trần Thị B", "20220002"))
-        users.add(User("Lê Văn C", "20220003" ))
-
-        adapter = UserAdapter(this, users) { user, pos ->
-            // Hiển thị dialog xác nhận
-            AlertDialog.Builder(this)
-                .setTitle("Xác nhận xóa")
-                .setMessage("Bạn có chắc chắn muốn xóa ${user.name}?")
-                .setPositiveButton("Xóa") { dialog, _ ->
-                    adapter.removeAt(pos)
-                    dialog.dismiss()
-                }
-                .show()
+    private fun loadEmails() {
+        emailList.apply {
+            add(EmailData("Amazon", "Your Order Has Shipped", "Your package is on its way and will arrive tomorrow.", "08:15am"))
+            add(EmailData("LinkedIn", "New Job Postings Near You", "Xem các cơ hội việc làm mới trong lĩnh vực của bạn.", "11:30am"))
+            add(EmailData("Netflix", "A New Episode Is Waiting", "Series yêu thích của bạn vừa ra tập mới.", "14:55pm"))
+            add(EmailData("Bảo Hiểm XYZ", "Nhắc Nhở Đóng Phí", "Hóa đơn bảo hiểm hàng tháng của bạn đã đến hạn.", "09:40am"))
+            add(EmailData("Medium", "Top stories in Technology", "Những bài viết nổi bật về công nghệ tuần này.", "17:10pm"))
+            add(EmailData("Spotify", "Weekly Discover Mix", "Danh sách phát được cá nhân hóa dành cho bạn.", "13:22pm"))
+            add(EmailData("Trello", "Updates on Project Alpha", "Team đã cập nhật 5 thẻ mới trong bảng Project Alpha.", "10:00am"))
+            add(EmailData("Bank ABC", "Security Alert: Login Detected", "Phát hiện đăng nhập vào tài khoản của bạn lúc 22:15.", "22:18pm"))
+            add(EmailData("Alice", "Party Invitation", "Đừng quên tiệc sinh nhật của tôi vào tối thứ Bảy nhé!", "07:35am"))
+            add(EmailData("GitHub", "Pull Request Merged", "Pull request #123 của bạn đã được merge vào main.", "19:05pm"))
+            add(EmailData("Duolingo", "Keep up your streak!", "Hãy học tiếng Anh ngay hôm nay để không bị mất streak!", "06:00am"))
+            add(EmailData("Reddit", "Trending on r/AndroidDev", "Xem các thảo luận hot nhất về lập trình Android.", "15:45pm"))
+            add(EmailData("Zoom", "Meeting Scheduled", "Cuộc họp 'Demo Sản Phẩm' đã được lên lịch lúc 14:00.", "11:00am"))
+            add(EmailData("Coursera", "Course Enrollment Confirmation", "Bạn đã đăng ký thành công khóa học 'Data Science'.", "21:30pm"))
+            add(EmailData("Travel Agency", "Flight Booking Confirmed", "Chi tiết chuyến bay Hà Nội - Hồ Chí Minh của bạn.", "12:05pm"))
         }
-        listView.adapter = adapter
-
-        // Chọn item trong listView
-        listView.setOnItemClickListener { _, _, position, _ ->
-            val user = users[position]
-
-            if (position == 0) {
-                etName.text.clear()
-                etStudentNumber.text.clear()
-
-                btnAdd.isEnabled = true
-                btnUpdate.isEnabled = false
-
-                selectedIdx = -1
-            } else {
-                etName.setText(user.name)
-                etStudentNumber.setText(user.studentNumber)
-                selectedIdx = position
-
-                btnAdd.isEnabled = false
-                btnUpdate.isEnabled = true
-                selectedIdx = position
-            }
-        }
-
-        btnAdd.setOnClickListener {
-            val name = etName.text.toString().trim()
-            val studentNumber = etStudentNumber.text.toString().trim()
-
-            if (name.isEmpty() || studentNumber.isEmpty()) {
-                Toast.makeText(this, "Nhập đủ thông tin", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            // Kiểm tra mã số sinh viên đã tồn tại hay chưa
-            val exits = users.any {it.studentNumber == studentNumber}
-            if (exits) {
-                Toast.makeText(this, "MSSV đã tồn tại", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            users.add(User(name, studentNumber))
-            adapter.notifyDataSetChanged()
-
-            etName.text.clear()
-            etStudentNumber.text.clear()
-            btnAdd.isEnabled = false
-        }
-
-        btnUpdate.setOnClickListener {
-            if (selectedIdx != -1) {
-                val user = users[selectedIdx]
-                val name = etName.text.toString().trim()
-                val studentNumber = etStudentNumber.text.toString().trim()
-
-                if (user.name != name || user.studentNumber != studentNumber) {
-                    var exists = false
-                    for ((index, u) in users.withIndex()) {
-                        if (index != selectedIdx && u.studentNumber == studentNumber) {
-                            exists = true
-                            break
-                        }
-                    }
-                    if (exists) {
-                        Toast.makeText(this, "MSSV đã tồn tại", Toast.LENGTH_SHORT).show()
-                        return@setOnClickListener
-                    }
-                    user.name = name
-                    user.studentNumber = studentNumber
-                    adapter.notifyDataSetChanged()
-                }
-            }
-            // Reset
-            etName.text.clear()
-            etStudentNumber.text.clear()
-            selectedIdx = -1
-            btnAdd.isEnabled = false
-            btnUpdate.isEnabled = false
-        }
-
     }
 }
